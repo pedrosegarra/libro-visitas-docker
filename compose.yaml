@@ -1,0 +1,24 @@
+# Libro de visitas: Nginx + PHP-FPM con los datos en un volumen
+services:
+  web:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"                 # puerto alto: funciona con Docker sin root
+    volumes:
+      - ./docker/web/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./app:/var/www/html:ro
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  app:
+    build: ./docker/app           # imagen propia, a partir del Dockerfile
+    environment:
+      TITULO: ${TITULO:-Libro de visitas}   # sale del .env; si no hay, este valor
+    volumes:
+      - ./app:/var/www/html:ro    # el código: los cambios se ven al recargar
+      - datos:/var/www/datos      # los mensajes: se quedan en este equipo
+    restart: unless-stopped
+
+volumes:
+  datos:
